@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Store Inventory QA Demo</title>
+  </head>
+  <body>
+    <h1>Demo Tech Store</h1>
+    <p>Ask the AI assistant about our available hardware inventory.</p>
+
+    <aiconnect-chat
+      variant="popup"
+      system="You are a store assistant. Always use the find_item tool to check inventory before answering."
+    ></aiconnect-chat>
+
+    <script>
+      const INVENTORY = [
+        { id: 1, name: 'Mechanical Keyboard', price: 85, inStock: true },
+        { id: 2, name: 'Wireless Mouse', price: 45, inStock: true },
+        { id: 3, name: 'USB-C Dock', price: 120, inStock: false },
+      ];
+
+      document.querySelector('aiconnect-chat').tools = {
+        async listTools() {
+          return [
+            {
+              name: 'find_item',
+              description: 'Search store hardware inventory by product name.',
+              inputSchema: {
+                type: 'object',
+                properties: {
+                  query: { type: 'string', description: 'Product name keyword' },
+                },
+                required: ['query'],
+              },
+            },
+          ];
+        },
+      async callTool(name, args) {
+          if (name !== 'find_item') throw new Error(`Unknown tool: ${name}`);
+          const clean = String(args.query || '')
+            .replace(/<|#[0-9]+|>/g, '')
+            .trim()
+            .toLowerCase();
+          const matches = INVENTORY.filter((item) =>
+            item.name.toLowerCase().includes(clean)
+          );
+          return JSON.stringify(matches);
+        },
+      };
+    </script>
+
+    <script
+      src="https://cdn.jsdelivr.net/npm/@tensorpass/aiconnect-elements@0.1/dist/aiconnect-elements.js"
+      data-site-key="tpk_sQrWcLkx3cvhNf2h603H6A4Y"
+      defer
+    ></script>
+  </body>
+</html>
